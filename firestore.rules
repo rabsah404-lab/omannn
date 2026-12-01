@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // =========================================================================
+    // Global Default-Deny Safety Net
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Helpers
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // =========================================================================
+    // Validation Blueprints
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'fullName',
+          'preferredCurrency',
+          'preferredPace',
+          'selectedRegionIds',
+          'travelInterests',
+          'savedNotes',
+          'recentlyViewedDestinationIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'fullName',
+          'avatarUrl',
+          'homeCountry',
+          'preferredCurrency',
+          'preferredPace',
+          'selectedRegionIds',
+          'travelInterests',
+          'savedNotes',
+          'recentlyViewedDestinationIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() <= 120
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 80
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 2048))
+        && (!('homeCountry' in data) || (data.homeCountry is string && data.homeCountry.size() <= 60))
+        && data.preferredCurrency in ['OMR', 'USD', 'EUR', 'GBP', 'AED']
+        && data.preferredPace in ['Relaxed', 'Balanced', 'Active']
+        && isValidStringList(data.selectedRegionIds, 20)
+        && isValidStringList(data.travelInterests, 15)
+        && data.savedNotes is string
+        && data.savedNotes.size() <= 2000
+        && isValidStringList(data.recentlyViewedDestinationIds, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrip(data, userId, tripId) {
+      return data.keys().hasAll([
+          'id',
+          'userId',
+          'name',
+          'status',
+          'startDate',
+          'endDate',
+          'adults',
+          'children',
+          'startingLocation',
+          'interests',
+          'pace',
+          'budgetTier',
+          'targetBudgetOmr',
+          'transportPreference',
+          'accommodationPreference',
+          'selectedDestinationIds',
+          'days',
+          'budget',
+          'generalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'userId',
+          'name',
+          'status',
+          'startDate',
+          'endDate',
+          'adults',
+          'children',
+          'startingLocation',
+          'interests',
+          'pace',
+          'budgetTier',
+          'targetBudgetOmr',
+          'transportPreference',
+          'accommodationPreference',
+          'selectedDestinationIds',
+          'days',
+          'budget',
+          'generalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == tripId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.status in ['draft', 'upcoming', 'completed']
+        && data.startDate is string
+        && data.startDate.size() <= 20
+        && data.endDate is string
+        && data.endDate.size() <= 20
+        && data.adults is int
+        && data.adults >= 1
+        && data.adults <= 50
+        && data.children is int
+        && data.children >= 0
+        && data.children <= 50
+        && data.startingLocation is string
+        && data.startingLocation.size() <= 64
+        && isValidStringList(data.interests, 15)
+        && data.pace in ['Relaxed', 'Balanced', 'Active']
+        && data.budgetTier in ['Essential', 'Mid-Range', 'Luxury']
+        && data.targetBudgetOmr is number
+        && data.targetBudgetOmr >= 0
+        && data.targetBudgetOmr <= 1000000
+        && data.transportPreference is string
+        && data.transportPreference.size() <= 64
+        && data.accommodationPreference is string
+        && data.accommodationPreference.size() <= 64
+        && isValidStringList(data.selectedDestinationIds, 20)
+        && data.days is list
+        && data.days.size() <= 31
+        && (data.days.size() == 0 || data.days[0] is map)
+        && data.budget is map
+        && data.budget.keys().hasAll([
+          'accommodation',
+          'transportation',
+          'food',
+          'activities',
+          'tickets',
+          'shopping',
+          'miscellaneous'
+        ])
+        && data.budget.keys().hasOnly([
+          'accommodation',
+          'transportation',
+          'food',
+          'activities',
+          'tickets',
+          'shopping',
+          'miscellaneous'
+        ])
+        && data.generalNotes is string
+        && data.generalNotes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data, userId, favoriteId) {
+      return data.keys().hasAll(['id', 'userId', 'itemType', 'itemId', 'savedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'itemType', 'itemId', 'savedAt'])
+        && isValidId(data.id)
+        && data.id == favoriteId
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.itemType in ['destination', 'activity', 'accommodation', 'itinerary']
+        && isValidId(data.itemId)
+        && data.savedAt is timestamp;
+    }
+
+    // =========================================================================
+    // User Profile Collection (Strict PII Isolation)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['selectedRegionIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['travelInterests', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['savedNotes', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['recentlyViewedDestinationIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName',
+            'avatarUrl',
+            'homeCountry',
+            'preferredCurrency',
+            'preferredPace',
+            'travelInterests',
+            'selectedRegionIds',
+            'savedNotes',
+            'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      // =======================================================================
+      // Private Trips Subcollection
+      // =======================================================================
+      match /trips/{tripId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(tripId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(tripId)
+          && isValidTrip(incoming(), userId, tripId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(tripId)
+          && isValidTrip(incoming(), userId, tripId)
+          && existing().status != 'completed'
+          && incoming().userId == existing().userId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'status',
+              'startDate',
+              'endDate',
+              'adults',
+              'children',
+              'startingLocation',
+              'interests',
+              'pace',
+              'budgetTier',
+              'targetBudgetOmr',
+              'transportPreference',
+              'accommodationPreference',
+              'selectedDestinationIds',
+              'days',
+              'budget',
+              'generalNotes',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(tripId);
+      }
+
+      // =======================================================================
+      // Private Favorites Subcollection
+      // =======================================================================
+      match /favorites/{favoriteId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(favoriteId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(favoriteId)
+          && isValidFavorite(incoming(), userId, favoriteId)
+          && incoming().savedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(favoriteId);
+      }
+    }
+  }
+}

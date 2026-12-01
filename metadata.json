@@ -1,0 +1,6 @@
+{
+  "name": "OMAN — Beyond the Ordinary",
+  "description": "Discover Oman, explore verified destinations, plan personalized multi-day itineraries, calculate OMR budgets, and navigate interactive maps across the Sultanate.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

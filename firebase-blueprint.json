@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private traveler profile, selected Oman regions, travel interests, currency, and personal notes scoped strictly to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authenticated traveler email address (PII, owner-read only).",
+          "maxLength": 120
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display name of the traveler.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Optional profile portrait URL.",
+          "maxLength": 2048
+        },
+        "homeCountry": {
+          "type": "string",
+          "description": "Traveler's home country or residence.",
+          "maxLength": 60
+        },
+        "preferredCurrency": {
+          "type": "string",
+          "enum": ["OMR", "USD", "EUR", "GBP", "AED"],
+          "description": "Display currency preference."
+        },
+        "preferredPace": {
+          "type": "string",
+          "enum": ["Relaxed", "Balanced", "Active"],
+          "description": "Preferred daily travel pace."
+        },
+        "selectedRegionIds": {
+          "type": "array",
+          "description": "Selected Oman destination/region IDs saved to the user's account (max 20)."
+        },
+        "travelInterests": {
+          "type": "array",
+          "description": "Selected Oman travel interest categories saved to the user's account (max 15)."
+        },
+        "savedNotes": {
+          "type": "string",
+          "description": "Personal Oman field notes saved by the traveler.",
+          "maxLength": 2000
+        },
+        "recentlyViewedDestinationIds": {
+          "type": "array",
+          "description": "Recently opened Oman destination IDs (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "preferredCurrency",
+        "preferredPace",
+        "selectedRegionIds",
+        "travelInterests",
+        "savedNotes",
+        "recentlyViewedDestinationIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserTrip": {
+      "title": "UserTrip",
+      "description": "Custom multi-day Oman itinerary, budget breakdown, and route selections owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "upcoming", "completed"]
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "adults": {
+          "type": "integer"
+        },
+        "children": {
+          "type": "integer"
+        },
+        "startingLocation": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "interests": {
+          "type": "array"
+        },
+        "pace": {
+          "type": "string",
+          "enum": ["Relaxed", "Balanced", "Active"]
+        },
+        "budgetTier": {
+          "type": "string",
+          "enum": ["Essential", "Mid-Range", "Luxury"]
+        },
+        "targetBudgetOmr": {
+          "type": "number"
+        },
+        "transportPreference": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "accommodationPreference": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "selectedDestinationIds": {
+          "type": "array"
+        },
+        "days": {
+          "type": "array"
+        },
+        "budget": {
+          "type": "object"
+        },
+        "generalNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "status",
+        "startDate",
+        "endDate",
+        "adults",
+        "children",
+        "startingLocation",
+        "interests",
+        "pace",
+        "budgetTier",
+        "targetBudgetOmr",
+        "transportPreference",
+        "accommodationPreference",
+        "selectedDestinationIds",
+        "days",
+        "budget",
+        "generalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedFavorite": {
+      "title": "SavedFavorite",
+      "description": "Bookmarked Oman destination, activity, accommodation, or itinerary owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["destination", "activity", "accommodation", "itinerary"]
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "itemType", "itemId", "savedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private traveler profile, saved Oman regions, travel interests, and personal notes."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/UserTrip" },
+      "description": "User's private Oman itineraries and budget plans."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/SavedFavorite" },
+      "description": "User's bookmarked destinations, activities, stays, and itineraries."
+    }
+  }
+}

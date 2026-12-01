@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "users": {
+    "usr-omani-explorer-01": {
+      "id": "usr-omani-explorer-01",
+      "email": "tariq.albusaidi@example.om",
+      "passwordSalt": "bbc66f53c3af5422c1df12a7b819ee27",
+      "passwordHash": "6742d701c9fcd4e8c8f9e3baad55d690fae78fd8ab980cb1042066d98bfcc4287f830b08e198245d0266d65691d3da42680d0ae900ed1186f3a2690bb2cc7f0f",
+      "fullName": "Tariq Al Busaidi",
+      "avatarUrl": "",
+      "homeCountry": "Sultanate of Oman",
+      "preferredCurrency": "OMR",
+      "preferredPace": "Balanced",
+      "travelInterests": [
+        "Mountains and hiking",
+        "History and heritage",
+        "Deserts and camping",
+        "Luxury escapes"
+      ],
+      "savedNotes": "Remember to deflate 4x4 tires to 16 PSI at Bidiyah before entering Wahiba Sands. Pack modest attire for Sultan Qaboos Grand Mosque.",
+      "recentlyViewedDestinationIds": [
+        "wadi-shab",
+        "jebel-akhdar",
+        "muscat",
+        "wahiba-sands"
+      ],
+      "createdAt": "2026-10-14T19:28:53.377Z",
+      "updatedAt": "2026-10-14T19:28:53.377Z"
+    }
+  },
+  "sessions": {
+    "11c26310bf66a0eafe03d516b3476139ce7fda3b606b1572d642228b5f188b6c": {
+      "token": "11c26310bf66a0eafe03d516b3476139ce7fda3b606b1572d642228b5f188b6c",
+      "userId": "usr-omani-explorer-01",
+      "createdAt": "2026-10-14T19:29:08.980Z",
+      "expiresAt": "2026-10-21T19:29:08.980Z"
+    }
+  },
+  "trips": {
+    "usr-omani-explorer-01": [
+      {
+        "id": "trip-seed-northern-oman",
+        "userId": "usr-omani-explorer-01",
+        "name": "Autumn Al Hajar & Sharqiyah Loop",
+        "status": "upcoming",
+        "startDate": "2026-11-14",
+        "endDate": "2026-11-18",
+        "adults": 2,
+        "children": 0,
+        "startingLocation": "muscat",
+        "interests": [
+          "Mountains and hiking",
+          "History and heritage",
+          "Deserts and camping"
+        ],
+        "pace": "Balanced",
+        "budgetTier": "Mid-Range",
+        "targetBudgetOmr": 680,
+        "transportPreference": "4x4 Rental SUV",
+        "accommodationPreference": "Resorts",
+        "selectedDestinationIds": [
+          "muscat",
+          "wadi-shab",
+          "wahiba-sands",
+          "nizwa",
+          "jebel-akhdar"
+        ],
+        "days": [
+          {
+            "id": "day-seed-1",
+            "dayNumber": 1,
+            "date": "2026-11-14",
+            "destinationId": "muscat",
+            "accommodationId": "acc-mutrah-harbor-hotel",
+            "notes": "Morning visit to Sultan Qaboos Grand Mosque (open Sat–Thu 08:00–11:00 for visitors).",
+            "items": [
+              {
+                "id": "item-s1-1",
+                "title": "Sultan Qaboos Grand Mosque & Royal Opera House Cultural Tour",
+                "category": "Cultural tours",
+                "durationHours": 4,
+                "timeSlot": "Morning",
+                "notes": "Modest long sleeves and ankle-length trousers/skirt required.",
+                "activityId": "act-muscat-mosque-opera"
+              }
+            ]
+          }
+        ],
+        "budget": {
+          "accommodation": 310,
+          "transportation": 165,
+          "food": 95,
+          "activities": 55,
+          "tickets": 20,
+          "shopping": 25,
+          "miscellaneous": 15
+        },
+        "generalNotes": "4WD SUV confirmed with Muscat Airport rental desk. Emergency police/ambulance in Oman: 9999.",
+        "createdAt": "2026-10-02T14:20:00.000Z",
+        "updatedAt": "2026-10-14T19:28:53.378Z"
+      }
+    ]
+  },
+  "favorites": {
+    "usr-omani-explorer-01": [
+      {
+        "id": "fav-1792006133378-3fe7f6f2",
+        "userId": "usr-omani-explorer-01",
+        "itemType": "destination",
+        "itemId": "jebel-akhdar",
+        "savedAt": "2026-10-14T19:28:53.378Z"
+      },
+      {
+        "id": "fav-1792006133378-35375154",
+        "userId": "usr-omani-explorer-01",
+        "itemType": "destination",
+        "itemId": "wadi-shab",
+        "savedAt": "2026-10-14T19:28:53.378Z"
+      }
+    ]
+  },
+  "resetTokens": {},
+  "inquiries": []
+}
